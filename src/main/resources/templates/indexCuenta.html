@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Control de Cuentas</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	
+</head>
+<style>
+    body {
+        background: #f4f6f9;
+    }
+    .navbar {
+        background: linear-gradient(90deg, #0d6efd, #6610f2);
+    }
+    .navbar-brand {
+        color: #fff !important;
+        font-weight: bold;
+    }
+    .navbar .btn {
+        border-radius: 20px;
+        background: rgba(255,255,255,0.15);
+        border: none;
+        color: #fff;
+    }
+    .navbar .btn:hover {
+        background: rgba(255,255,255,0.3);
+    }
+    h1 {
+        font-weight: 700;
+    }
+    .container {
+        max-width: 1100px;
+    }
+    .btn-success {
+        border-radius: 30px;
+        padding: 8px 22px;
+    }
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0,0,0,.08);
+    }
+    .table thead {
+        background: #0d6efd;
+        color: white;
+    }
+    .table tbody tr:hover {
+        background-color: #f1f4ff;
+    }
+    .btn-warning, .btn-danger {
+        border-radius: 20px;
+        padding: 4px 12px;
+    }
+    .dataTables_filter input {
+        border-radius: 20px;
+        padding: 5px 10px;
+    }
+    .dataTables_length select {
+        border-radius: 20px;
+    }
+    .pagination .page-link {
+        border-radius: 50%;
+        margin: 0 3px;
+    }
+</style>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/cuentas}">ADNC</a>
+        <a class="btn btn-primary ms-2" th:href="@{/cuentas}">Cuentas</a>
+        <a class="btn btn-secondary ms-2" th:href="@{/clientes}">Clientes</a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+
+    <h1 class="text-center">Cuentas</h1>
+    <p class="text-center">Sistema de control de cuentas de clientes</p>
+
+    <div class="text-center mt-4 mb-3">
+        <a th:href="@{/cuentas/nuevo}" class="btn btn-success">Agregar Cuenta</a>
+    </div>
+
+    <table id="cuentasTable" class="table table-bordered table-striped mt-4">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Número de Cuenta</th>
+                <th>Tipo</th>
+                <th>Saldo</th>
+                <th>Cliente</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="cuenta, i : ${listaCuentas}">
+                <td th:text="${i.index + 1}"></td>
+                <td th:text="${cuenta.numeroCuenta}"></td>
+                <td th:text="${cuenta.tipoCuenta}"></td>
+                <td th:text="${cuenta.saldo}"></td>
+                <td th:text="${cuenta.cliente != null ? cuenta.cliente.nombre : 'Sin cliente'}"></td>
+                <td>
+                    <a th:href="@{/cuentas/editar/{id}(id=${cuenta.id})}" class="btn btn-warning btn-sm">Editar</a>
+                    <a th:href="@{/cuentas/eliminar/{id}(id=${cuenta.id})}" class="btn btn-danger btn-sm btn-eliminar">Eliminar</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+
+<script th:if="${success}">
+    Swal.fire({
+        icon: 'success',
+        title: 'Correcto',
+        text: '[[${success}]]',
+        timer: 2000,
+        showConfirmButton: false
+    });
+</script>
+
+<script th:if="${error}">
+    Swal.fire({
+        icon: 'error',
+        title: 'Operación no permitida',
+        text: '[[${error}]]',
+        confirmButtonColor: '#d33'
+    });
+</script>
+
+<script th:if="${success}">
+    Swal.fire({
+        icon: 'success',
+        title: 'Correcto',
+        text: '[[${success}]]',
+        timer: 2000,
+        showConfirmButton: false
+    });
+</script>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#cuentasTable').DataTable({
+            pageLength: 10,
+            lengthMenu: [10, 25, 50, 100],
+            ordering: true,
+            searching: true,
+            language: {
+                search: "Buscar:",
+                lengthMenu: "Mostrar _MENU_ registros",
+                info: "Mostrando _START_ a _END_ de _TOTAL_ cuentas",
+                paginate: {
+                    previous: "Anterior",
+                    next: "Siguiente"
+                },
+                zeroRecords: "No se encontraron cuentas"
+            }
+        });
+    });
+
+    document.querySelectorAll('.btn-eliminar').forEach(boton => {
+        boton.addEventListener('click', function (e) {
+            e.preventDefault();
+            Swal.fire({
+                title: '¿Estás seguro?',
+                text: 'No podrás revertir esto',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = this.getAttribute('href');
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>
